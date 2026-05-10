@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gea Priskila Lay Doma</title>
+<style>
+  /* ===== GLOBAL: Times New Roman untuk semua elemen ===== */
+  *, *::before, *::after {
+    font-family: 'Times New Roman', Times, serif !important;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --rose: #e8547a;
+    --rose-light: #f7a8c0;
+    --rose-deep: #c23560;
+    --gold: #d4a853;
+    --gold-light: #f0d080;
+    --cream: #fdf6f0;
+    --dark: #1a0a10;
+    --blush: #fce8f0;
+    --lavender: #e8d5f5;
+    --mint: #d5f0e8;
+    --sky: #1a0520;
+  }
+
+  body {
+    background: var(--dark);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ========== SCREEN MANAGER ========== */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    overflow: hidden;
+  }
+  .screen.active {
+    display: flex;
+    opacity: 1;
+  }
+  @keyframes screenReveal {
+    from { opacity: 0; transform: scale(1.02); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .screen.active { animation: screenReveal 0.8s ease forwards; }
+
+  /* =========== FLOATING PARTICLES =========== */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ============ SCREEN 1: LOGIN ============ */
+  #screen-login {
+    background: linear-gradient(160deg, #07070f 0%, #0e0e1a 50%, #070710 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .login-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(80,80,140,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 70%, rgba(60,60,100,0.05) 0%, transparent 45%);
+  }
+
+  /* Stars */
+  .star-field { position: absolute; inset: 0; }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* Login Card */
+  .login-card {
+    position: relative;
+    z-index: 10;
+    background: rgba(10,10,16,0.88);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(210,210,230,0.12);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 52px 48px 44px;
+    width: 400px;
+    max-width: 92vw;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,0.05),
+      0 40px 100px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(255,255,255,0.03);
+  }
+  .login-lock { text-align: center; margin-bottom: 24px; }
+  .lock-icon { font-size: 28px; opacity: 0.7; }
+  .login-title {
+    font-size: 1.7rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.92);
+    text-align: center;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .login-subtitle {
+    font-style: italic;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.28);
+    text-align: center;
+    margin-bottom: 38px;
+    letter-spacing: 2px;
+  }
+  .input-group { margin-bottom: 20px; }
+  .input-label {
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(200,200,220,0.55);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .input-wrapper { position: relative; }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    opacity: 0.35;
+  }
+  .login-input {
+    width: 100%;
+    padding: 13px 16px 13px 40px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+    border-radius: 2px;
+    color: rgba(255,255,255,0.88);
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    transition: all 0.25s;
+    outline: none;
+  }
+  .login-input::placeholder { color: rgba(255,255,255,0.18); font-style: italic; }
+  .login-input:focus {
+    border-color: rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.06);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .login-divider {
+    width: 40px; height: 1px;
+    background: rgba(255,255,255,0.12);
+    margin: 28px auto 0;
+  }
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 24px;
+    background: rgba(255,255,255,0.94);
+    border: none;
+    border-radius: 2px;
+    color: #0a0a10;
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+  }
+  .login-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.08);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+  .login-btn:hover::before { transform: translateX(0); }
+  .login-btn:hover { background: rgba(255,255,255,1); }
+  .login-btn:active { transform: scale(0.99); }
+  .login-error {
+    text-align: center;
+    color: rgba(255,140,140,0.8);
+    font-size: 0.78rem;
+    margin-top: 14px;
+    height: 18px;
+    font-style: italic;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .login-deco {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: rgba(255,255,255,0.12);
+    text-transform: uppercase;
+  }
+
+  /* ============ SCREEN 2: BIRTHDAY ============ */
+  #screen-birthday {
+    background: linear-gradient(160deg, #0d0015 0%, #1a0520 50%, #0d0810 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: 20px 16px 80px;
+  }
+  .bday-header {
+    text-align: center;
+    padding: 30px 0 20px;
+    position: relative;
+    z-index: 5;
+  }
+  .bday-greeting {
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    font-style: italic;
+    color: var(--rose-light);
+    text-shadow: 0 0 30px rgba(232,84,122,0.6);
+    line-height: 1.2;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(232,84,122,0.5); }
+    50% { text-shadow: 0 0 40px rgba(232,84,122,0.9), 0 0 60px rgba(232,84,122,0.4); }
+  }
+  .bday-name {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-top: 4px;
+    text-shadow: 0 0 15px rgba(212,168,83,0.5);
+  }
+  .bday-date {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    font-style: italic;
+    letter-spacing: 2px;
+  }
+
+  /* Balloons */
+  .balloons-container {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .balloon { position: absolute; top: -120px; animation: balloonFloat linear infinite; }
+  .balloon-body {
+    width: 55px; height: 70px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    position: relative;
+    box-shadow: inset -8px -8px 20px rgba(0,0,0,0.2);
+  }
+  .balloon-body::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: inherit;
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+  }
+  .balloon-string {
+    width: 1px; height: 80px;
+    background: rgba(255,255,255,0.3);
+    margin: 0 auto;
+  }
+  @keyframes balloonFloat {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    5% { opacity: 1; }
+    95% { opacity: 0.8; }
+    100% { transform: translateY(-150px) rotate(10deg); opacity: 0; }
+  }
+
+  /* CAKE SCENE */
+  .cake-scene {
+    position: relative;
+    z-index: 5;
+    margin: 10px 0 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .cake-wrapper {
+    position: relative;
+    filter: drop-shadow(0 20px 40px rgba(232,84,122,0.4));
+  }
+  .cake {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .candles-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: -2px;
+    z-index: 10;
+    position: relative;
+  }
+  .candle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .flame {
+    width: 12px; height: 18px;
+    background: radial-gradient(ellipse at 50% 80%, #fff700, #ff9500, #ff4500, transparent);
+    border-radius: 50% 50% 30% 30%;
+    animation: flicker 0.5s ease-in-out infinite alternate;
+    box-shadow: 0 0 10px #ff9500, 0 0 20px rgba(255,149,0,0.5);
+    margin-bottom: -2px;
+  }
+  @keyframes flicker {
+    0% { transform: scaleX(1) scaleY(1) rotate(-3deg); opacity: 0.9; }
+    100% { transform: scaleX(0.85) scaleY(1.1) rotate(3deg); opacity: 1; }
+  }
+  .candle-body { width: 10px; height: 30px; border-radius: 3px 3px 1px 1px; }
+  .cake-tier { position: relative; border-radius: 8px 8px 4px 4px; }
+  .cake-top {
+    width: 140px; height: 55px;
+    background: linear-gradient(180deg, #f7a8c0, #e8547a);
+    border-top: 3px solid #f9c0d0;
+    border-radius: 12px 12px 4px 4px;
+    overflow: hidden;
+  }
+  .cake-mid {
+    width: 190px; height: 60px;
+    background: linear-gradient(180deg, #fce8f0, #f7a8c0);
+    border-top: 4px solid #fff;
+    overflow: hidden;
+  }
+  .cake-bot {
+    width: 240px; height: 70px;
+    background: linear-gradient(180deg, #c23560, #8b1a35);
+    border-top: 4px solid #e8547a;
+    border-radius: 2px 2px 8px 8px;
+    overflow: hidden;
+  }
+  .cake-plate {
+    width: 270px; height: 18px;
+    background: linear-gradient(180deg, #f0d080, #d4a853);
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(212,168,83,0.4);
+    margin-top: -2px;
+  }
+  .cake-dots {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    padding: 0 10px;
+  }
+  .cake-dot {
+    width: 10px; height: 10px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 5px rgba(255,255,255,0.5);
+  }
+  .frosting {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 15px;
+    display: flex;
+    justify-content: space-around;
+  }
+  .drip {
+    width: 12px;
+    border-radius: 0 0 50% 50%;
+    background: white;
+    opacity: 0.85;
+  }
+
+  /* Confetti & Fireworks */
+  .confetti {
+    position: fixed; top: -20px;
+    pointer-events: none;
+    z-index: 100;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .firework { position: fixed; pointer-events: none; z-index: 150; }
+  .firework-particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: fireworkExplode 1.2s ease-out forwards;
+  }
+  @keyframes fireworkExplode {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: var(--tx) var(--ty) scale(0); opacity: 0; }
+  }
+
+  /* Birthday message */
+  .bday-msg-card {
+    position: relative;
+    z-index: 5;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(232,84,122,0.25);
+    border-radius: 20px;
+    padding: 24px 30px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 40px rgba(232,84,122,0.1);
+  }
+  .bday-msg-text {
+    font-size: 1.3rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.7;
+  }
+  .bday-msg-text span { color: var(--rose-light); font-size: 1.5rem; }
+
+  /* ============ NEXT BUTTON ============ */
+  .next-btn {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 200;
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(232,84,122,0.5);
+    transition: all 0.3s;
+    animation: nextPulse 2s ease-in-out infinite;
+    letter-spacing: 1px;
+  }
+  @keyframes nextPulse {
+    0%, 100% { box-shadow: 0 4px 20px rgba(232,84,122,0.5); }
+    50% { box-shadow: 0 4px 35px rgba(232,84,122,0.8), 0 0 0 6px rgba(232,84,122,0.15); }
+  }
+  .next-btn:hover { transform: translateY(-3px) scale(1.05); }
+  .next-btn.hidden { display: none; }
+
+  /* ============ SCREEN 3: LETTER BOOK ============ */
+  #screen-letter {
+    background: linear-gradient(160deg, #0d0015 0%, #1a0520 50%, #0d0810 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== HANGING PHOTOS ===== */
+  .hanging-photos {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 130px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 18px;
+    z-index: 10;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hang-string-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hang-string-line {
+    width: 1px;
+    background: linear-gradient(180deg, rgba(212,168,83,0.8), rgba(212,168,83,0.3));
+  }
+  .hang-photo-frame {
+    width: 58px;
+    height: 58px;
+    border-radius: 4px;
+    border: 2.5px solid var(--gold-light);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5), 0 0 8px rgba(212,168,83,0.3);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: top center;
+    background: rgba(10,5,20,0.6);
+    flex-shrink: 0;
+  }
+  .hang-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hang-photo-placeholder {
+    font-size: 22px;
+    opacity: 0.6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(232,84,122,0.15), rgba(212,168,83,0.1));
+    color: rgba(255,255,255,0.4);
+    font-size: 0.55rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+    padding: 4px;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  @keyframes hangSwing {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  @keyframes hangSwingAlt {
+    0%, 100% { transform: rotate(5deg); }
+    50% { transform: rotate(-5deg); }
+  }
+
+  /* Book container */
+  .book-scene {
+    position: relative;
+    z-index: 5;
+    perspective: 1200px;
+    width: min(680px, 95vw);
+    height: min(460px, 75vh);
+    margin-top: 100px;
+  }
+  .book {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .static-left {
+    position: absolute;
+    left: 0; width: 50%; height: 100%;
+    background: linear-gradient(135deg, #fdf0e8, #fef9f4);
+    border-radius: 8px 0 0 8px;
+    border: 1px solid rgba(212,168,83,0.3);
+    border-right: 2px solid rgba(212,168,83,0.5);
+    padding: 30px 25px;
+    overflow: hidden;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .static-right {
+    position: absolute;
+    right: 0; width: 50%; height: 100%;
+    background: linear-gradient(135deg, #fef9f4, #fdf0e8);
+    border-radius: 0 8px 8px 0;
+    border: 1px solid rgba(212,168,83,0.3);
+    border-left: none;
+    padding: 30px 25px;
+    overflow: hidden;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .book-spine {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), var(--rose-deep), var(--gold));
+    z-index: 50;
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(212,168,83,0.4);
+  }
+  .book::before {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 5%; right: 5%;
+    height: 30px;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.5) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .book-cover {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--rose-deep), #8b1a35, var(--dark));
+    border-radius: 8px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+    transform-origin: left center;
+    box-shadow: 5px 5px 20px rgba(0,0,0,0.5);
+    border: 1px solid rgba(212,168,83,0.3);
+  }
+  .book-cover.open {
+    transform: rotateY(-180deg);
+    pointer-events: none;
+  }
+  .book-cover-title {
+    font-size: 1.8rem;
+    font-style: italic;
+    color: var(--gold-light);
+    text-align: center;
+    padding: 0 20px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .book-cover-sub {
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+  }
+  .book-cover-icon { font-size: 2rem; }
+
+  /* Letter content styles */
+  .letter-heading {
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--rose-deep);
+    margin-bottom: 12px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .letter-line {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .letter-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #3a1a22;
+    text-align: justify;
+    flex: 1;
+    overflow: hidden;
+  }
+  .letter-text em { font-style: italic; color: var(--rose-deep); font-weight: 600; }
+  .letter-page-num {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: rgba(100,50,60,0.4);
+    font-style: italic;
+    text-align: right;
+    margin-top: 6px;
+  }
+  .letter-deco {
+    text-align: center;
+    font-size: 1.2rem;
+    margin: 0 0 8px 0;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+  .letter-signature {
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--rose-deep);
+    text-align: right;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+  .ruled-lines {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0px, transparent 28px, rgba(212,168,83,0.12) 28px, rgba(212,168,83,0.12) 29px
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .page-nav {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    z-index: 10;
+    position: relative;
+  }
+  .page-btn {
+    background: rgba(232,84,122,0.15);
+    border: 1px solid rgba(232,84,122,0.3);
+    border-radius: 50px;
+    padding: 10px 24px;
+    color: var(--rose-light);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    letter-spacing: 1px;
+  }
+  .page-btn:hover { background: rgba(232,84,122,0.25); transform: translateY(-2px); }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* ============ SCREEN 4: GIFT BOX ============ */
+  #screen-gift {
+    background: linear-gradient(160deg, #0d0015 0%, #1a0520 50%, #0d0810 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .gift-scene {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%; height: 100%;
+    padding: 20px;
+  }
+  .gift-sparkles { position: absolute; inset: 0; pointer-events: none; }
+  .gift-sparkle {
+    position: absolute;
+    animation: sparklePop ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes sparklePop {
+    0%,100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+  }
+  .gift-title-top { text-align: center; z-index: 10; }
+  .gift-pretitle {
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .gift-heading {
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-style: italic;
+    color: var(--gold-light);
+    text-shadow: 0 0 25px rgba(212,168,83,0.7);
+    animation: glowPulse 3s ease-in-out infinite;
+    margin-bottom: 6px;
+  }
+  .gift-subheading { font-size: 1.1rem; color: var(--rose-light); opacity: 0.8; }
+
+  /* Gift Box */
+  .gift-box-wrap {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    width: 220px; height: 280px;
+    animation: giftFloat 4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes giftFloat {
+    0%,100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-14px) rotate(1deg); }
+  }
+  .gift-lid {
+    position: absolute;
+    top: 0; left: 0;
+    width: 220px; height: 75px;
+    background: linear-gradient(135deg, #e8547a 0%, #c23560 60%, #8b1a35 100%);
+    border-radius: 14px 14px 6px 6px;
+    box-shadow: 0 6px 20px rgba(232,84,122,0.4), inset 0 2px 8px rgba(255,255,255,0.15);
+    z-index: 20;
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+    transform-origin: center bottom;
+    overflow: visible;
+  }
+  .gift-lid.opening { transform: translateY(-120px) rotate(-20deg) scale(0.9); opacity: 0; }
+  .lid-ribbon-h {
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 20px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    transform: translateY(-50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .lid-bow {
+    position: absolute;
+    top: -30px; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 60px;
+    z-index: 30;
+  }
+  .bow-left, .bow-right {
+    position: absolute;
+    width: 44px; height: 36px;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+  .bow-left { top: 4px; left: 0; transform: rotate(-45deg); border-radius: 50% 0 50% 50%; }
+  .bow-right { top: 4px; right: 0; transform: rotate(45deg); border-radius: 0 50% 50% 50%; }
+  .bow-center {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    width: 18px; height: 18px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 2;
+  }
+  .bow-left-tail, .bow-right-tail {
+    position: absolute;
+    bottom: 0;
+    width: 14px; height: 30px;
+    background: linear-gradient(180deg, var(--gold), #a07830);
+    border-radius: 0 0 6px 6px;
+  }
+  .bow-left-tail { left: 35px; transform: rotate(-10deg); transform-origin: top center; }
+  .bow-right-tail { right: 35px; transform: rotate(10deg); transform-origin: top center; }
+  .lid-shine {
+    position: absolute;
+    top: 10px; left: 12px;
+    width: 50px; height: 16px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    transform: rotate(-20deg);
+    filter: blur(4px);
+  }
+  .gift-body {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 220px; height: 215px;
+    background: linear-gradient(160deg, #c23560 0%, #8b1a35 50%, #5a0f22 100%);
+    border-radius: 6px 6px 18px 18px;
+    box-shadow: 0 15px 40px rgba(194,53,96,0.5), 0 0 60px rgba(232,84,122,0.2), inset 0 2px 0 rgba(255,255,255,0.1);
+    overflow: hidden;
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+  }
+  .gift-body.opened { transform: scaleY(0.85); box-shadow: 0 8px 20px rgba(194,53,96,0.3); }
+  .body-ribbon-v {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, #d4a040, var(--gold-light), #d4a040);
+    box-shadow: 0 0 10px rgba(212,168,83,0.5);
+  }
+  .body-stripe { position: absolute; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.08); }
+  .body-stripe-1 { top: 30%; }
+  .body-stripe-2 { top: 65%; }
+  .body-shine {
+    position: absolute;
+    top: 10px; left: 15px;
+    width: 70px; height: 25px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    transform: rotate(-15deg);
+    filter: blur(6px);
+  }
+  .box-label {
+    position: absolute;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.5rem;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    animation: labelBounce 2s ease-in-out infinite;
+  }
+  @keyframes labelBounce {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.1); }
+  }
+  .gift-shadow {
+    position: absolute;
+    bottom: -18px; left: 10%; right: 10%;
+    height: 24px;
+    background: radial-gradient(ellipse, rgba(232,84,122,0.4) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: shadowPulse 4s ease-in-out infinite;
+  }
+  @keyframes shadowPulse {
+    0%,100% { transform: scaleX(1); opacity: 0.6; }
+    50% { transform: scaleX(0.85); opacity: 0.3; }
+  }
+  .gift-explosion {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 0; height: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+  }
+  .gift-explosion.active { opacity: 1; }
+  .explosion-ring {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    border: 3px solid transparent;
+  }
+  .explosion-ring.exploding { animation: ringExpand 1s ease-out forwards; }
+  .ring1 { border-color: var(--gold-light); animation-delay: 0s; }
+  .ring2 { border-color: var(--rose-light); animation-delay: 0.1s; }
+  .ring3 { border-color: white; animation-delay: 0.2s; }
+  @keyframes ringExpand {
+    0% { width: 0; height: 0; opacity: 1; }
+    100% { width: 400px; height: 400px; opacity: 0; }
+  }
+  .explosion-stars { position: absolute; }
+  .exp-star {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: starShoot ease-out forwards;
+    transform-origin: center;
+  }
+  @keyframes starShoot {
+    0% { transform: translate(0,0) scale(0) rotate(0deg); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: var(--tx) var(--ty) scale(1.2) rotate(var(--rot)); opacity: 0; }
+  }
+  .gift-hint {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    animation: hintFade 2.5s ease-in-out infinite;
+    transition: opacity 0.5s;
+  }
+  @keyframes hintFade {
+    0%,100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+  .gift-hint.hidden { opacity: 0; pointer-events: none; }
+  .gift-reveal-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease 1s;
+    z-index: 60;
+    background: radial-gradient(ellipse at center, rgba(20,5,40,0.95) 0%, rgba(10,2,20,0.98) 100%);
+  }
+  .gift-reveal-msg.show { opacity: 1; pointer-events: all; }
+  .reveal-emoji {
+    font-size: 5rem;
+    animation: revealFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(212,168,83,0.6));
+  }
+  @keyframes revealFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.05); }
+  }
+  .reveal-text {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-style: italic;
+    color: var(--gold-light);
+    text-align: center;
+    text-shadow: 0 0 20px rgba(212,168,83,0.6);
+    line-height: 1.4;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  .reveal-btn {
+    background: linear-gradient(135deg, #1a0a30, #2d0a50);
+    border: 1px solid var(--gold);
+    border-radius: 50px;
+    padding: 16px 40px;
+    color: var(--gold-light);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 0 30px rgba(212,168,83,0.3), 0 0 60px rgba(212,168,83,0.1);
+    transition: all 0.3s;
+    animation: nextPulse 2s ease-in-out infinite;
+    margin-top: 8px;
+  }
+  .reveal-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 50px rgba(212,168,83,0.5), 0 0 80px rgba(212,168,83,0.2);
+    background: linear-gradient(135deg, #2d0a50, #450f80);
+    color: white;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .login-card { padding: 36px 28px; }
+    .book-scene { height: 65vh; }
+    .hanging-photos { gap: 10px; }
+    .hang-photo-frame { width: 44px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN 1: LOGIN ============ -->
+<div id="screen-login" class="screen active">
+  <div class="login-bg"></div>
+  <div class="star-field" id="starField"></div>
+  <div class="particles" id="loginParticles"></div>
+
+  <div class="login-card">
+    <div class="login-lock"><span class="lock-icon">🔒</span></div>
+    <h1 class="login-title">Access</h1>
+    <p class="login-subtitle"></p>
+
+    <div class="input-group">
+      <label class="input-label">Username</label>
+      <div class="input-wrapper">
+        <span class="input-icon">👤</span>
+        <input type="text" class="login-input" id="loginUsername"
+          placeholder="Enter username" autocomplete="off"
+          onkeydown="if(event.key==='Enter'){document.getElementById('loginPassword').focus();}">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="input-wrapper">
+        <span class="input-icon">🔑</span>
+        <input type="password" class="login-input" id="loginPassword"
+          placeholder="Enter password" autocomplete="off"
+          onkeydown="if(event.key==='Enter'){doLogin();}">
+      </div>
+    </div>
+
+    <div class="login-divider"></div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <p class="login-error" id="loginError"></p>
+    <div class="login-deco">· · ·</div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: BIRTHDAY ============ -->
+<div id="screen-birthday" class="screen">
+  <div class="login-bg"></div>
+  <div class="particles" id="birthdayParticles"></div>
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <div class="bday-header">
+    <p class="bday-greeting" id="bdayGreeting">Selamat Ulang Tahun Sayanggggkuuu</p>
+    <p class="bday-name" id="bdayName">Gea Priskila Lay Doma</p>
+    <p class="bday-date" id="bdayDate">04 Mei 2008</p>
+  </div>
+
+  <div class="cake-scene">
+    <div class="cake-wrapper">
+      <div class="cake">
+        <div class="candles-row">
+          <div class="candle"><div class="flame"></div><div class="candle-body" style="background:linear-gradient(#ff6b8a,#e8547a)"></div></div>
+          <div class="candle"><div class="flame" style="animation-delay:0.1s"></div><div class="candle-body" style="background:linear-gradient(#f0d080,#d4a853)"></div></div>
+          <div class="candle"><div class="flame" style="animation-delay:0.2s"></div><div class="candle-body" style="background:linear-gradient(#a8d8f0,#5ab4e0)"></div></div>
+          <div class="candle"><div class="flame" style="animation-delay:0.15s"></div><div class="candle-body" style="background:linear-gradient(#c8f0a8,#72c842)"></div></div>
+          <div class="candle"><div class="flame" style="animation-delay:0.3s"></div><div class="candle-body" style="background:linear-gradient(#f0a8e0,#c842a8)"></div></div>
+        </div>
+        <div class="cake-tier cake-top">
+          <div class="frosting">
+            <div class="drip" style="height:12px"></div><div class="drip" style="height:16px"></div>
+            <div class="drip" style="height:10px"></div><div class="drip" style="height:14px"></div>
+            <div class="drip" style="height:18px"></div><div class="drip" style="height:11px"></div>
+          </div>
+          <div class="cake-dots">
+            <div class="cake-dot"></div><div class="cake-dot" style="background:var(--gold-light)"></div>
+            <div class="cake-dot"></div><div class="cake-dot" style="background:var(--gold-light)"></div>
+          </div>
+        </div>
+        <div class="cake-tier cake-mid">
+          <div class="frosting">
+            <div class="drip" style="height:14px;background:#fce8f0"></div><div class="drip" style="height:18px;background:#fce8f0"></div>
+            <div class="drip" style="height:12px;background:#fce8f0"></div><div class="drip" style="height:20px;background:#fce8f0"></div>
+            <div class="drip" style="height:15px;background:#fce8f0"></div><div class="drip" style="height:16px;background:#fce8f0"></div>
+            <div class="drip" style="height:13px;background:#fce8f0"></div>
+          </div>
+          <div class="cake-dots" style="top:65%">
+            <span style="color:var(--rose-deep);font-size:14px">♥</span>
+            <span style="color:var(--gold);font-size:12px">★</span>
+            <span style="color:var(--rose-deep);font-size:14px">♥</span>
+            <span style="color:var(--gold);font-size:12px">★</span>
+            <span style="color:var(--rose-deep);font-size:14px">♥</span>
+          </div>
+        </div>
+        <div class="cake-tier cake-bot">
+          <div class="cake-dots" style="top:50%">
+            <span style="color:var(--rose-light);font-size:11px">✿</span>
+            <span style="color:var(--gold-light);font-size:13px">♦</span>
+            <span style="color:var(--rose-light);font-size:11px">✿</span>
+            <span style="color:var(--gold-light);font-size:13px">♦</span>
+            <span style="color:var(--rose-light);font-size:11px">✿</span>
+            <span style="color:var(--gold-light);font-size:13px">♦</span>
+          </div>
+        </div>
+        <div class="cake-plate"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bday-msg-card">
+    <p class="bday-msg-text">
+      maaf yaaa telat🌹<br>
+      <span>selamat ulang tahun yaaa sayangggkuuu semoga di beri keseatan terus yaa dan kemudahan di segala urusan kamu aminnn</span><br>
+      maaf aku nga bisa ngsih apa apa hanya bisa ngasih ini dan semoga kamu suka yaaa💕
+    </p>
+  </div>
+
+  <button class="next-btn" onclick="goToScreen('screen-letter','screen-birthday')">Selanjutnya ➜</button>
+</div>
+
+<!-- ============ SCREEN 3: LETTER BOOK ============ -->
+<div id="screen-letter" class="screen">
+  <div class="login-bg"></div>
+
+  <!-- Hanging PHOTOS -->
+  <div class="hanging-photos" id="hangingPhotos"></div>
+
+  <div class="book-scene">
+    <div class="book" id="theBook">
+      <div class="book-spine"></div>
+      <div class="static-left" id="staticLeft">
+        <div class="ruled-lines"></div>
+        <div class="letter-deco" id="leftDeco">🌸 ✦ 🌸</div>
+        <div class="letter-heading" id="letterHeading">Happy Birthday sayanggg</div>
+        <div class="letter-line" id="letterLine"></div>
+        <p class="letter-text" id="leftText"></p>
+        <div class="letter-page-num" id="leftPageNum">1</div>
+      </div>
+      <div class="static-right" id="staticRight">
+        <div class="ruled-lines"></div>
+        <div class="letter-deco">✦ 🌹 ✦</div>
+        <p class="letter-text" id="rightText"></p>
+        <div id="rightSignature"></div>
+        <div class="letter-page-num" id="rightPageNum">2</div>
+      </div>
+      <div class="book-cover" id="bookCover" onclick="openBook()">
+        <div class="book-cover-icon">📖</div>
+        <div class="book-cover-title">sedikit kata kata<br>baca duluu yaa sebentarr</div>
+        <div class="book-cover-sub">— klik untuk membuka —</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="page-btn" id="prevPageBtn" onclick="changePage(-1)" disabled>← Sebelumnya</button>
+    <button class="page-btn" id="nextPageBtn" onclick="changePage(1)">Selanjutnya →</button>
+  </div>
+
+  <button class="next-btn" onclick="goToScreen('screen-gift','screen-letter')">Selanjutnya ➜</button>
+</div>
+
+<!-- ============ SCREEN 4: GIFT BOX ============ -->
+<div id="screen-gift" class="screen">
+  <div class="login-bg"></div>
+  <div class="particles" id="giftParticles"></div>
+  <div class="balloons-container" id="giftBalloons"></div>
+
+  <div class="gift-scene">
+    <div class="gift-sparkles" id="giftSparkles"></div>
+
+    <div class="gift-title-top">
+      <p class="gift-pretitle">✨ Ada sesuatu untukmu... ✨</p>
+      <h2 class="gift-heading">Buka Kadonya, Sayang</h2>
+      <p class="gift-subheading">Klik kotak kado untuk membuka 🎀</p>
+    </div>
+
+    <div class="gift-box-wrap" id="giftBoxWrap" onclick="openGiftBox()">
+      <div class="gift-lid" id="giftLid">
+        <div class="lid-ribbon-h"></div>
+        <div class="lid-bow">
+          <div class="bow-left"></div>
+          <div class="bow-right"></div>
+          <div class="bow-center"></div>
+          <div class="bow-left-tail"></div>
+          <div class="bow-right-tail"></div>
+        </div>
+        <div class="lid-shine"></div>
+      </div>
+      <div class="gift-body" id="giftBody">
+        <div class="body-ribbon-v"></div>
+        <div class="body-stripe body-stripe-1"></div>
+        <div class="body-stripe body-stripe-2"></div>
+        <div class="body-shine"></div>
+        <div class="box-label">🎁</div>
+      </div>
+      <div class="gift-shadow"></div>
+      <div class="gift-explosion" id="giftExplosion">
+        <div class="explosion-ring ring1"></div>
+        <div class="explosion-ring ring2"></div>
+        <div class="explosion-ring ring3"></div>
+        <div class="explosion-stars" id="explosionStars"></div>
+      </div>
+    </div>
+
+    <p class="gift-hint" id="giftHint">🌟 Klik kotak kado untuk membuka yaaa 🌟</p>
+
+    <div class="gift-reveal-msg" id="giftRevealMsg">
+      <div class="reveal-emoji">🌌</div>
+      <p class="reveal-text">gallery galaxy<br>semoga kamu suka</p>
+      <button class="reveal-btn" onclick="goToGalaxy()">for you ✨</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ GLOBAL STATE ============
+const CORRECT_USER = "Gea Priskila Lay Doma";
+const CORRECT_PASS = "04052008";
+let userName = CORRECT_USER;
+let userPass  = CORRECT_PASS;
+
+// ============================================================
+// FOTO UNTUK YANG BERGELANTUNGAN DI BUKU
+// ============================================================
+const HANGING_PHOTOS = [
+  'https://github.com/Cico808/foto/blob/6c063fbcca3b415be0b6284c8cf7462984c3c277/IMG-20251205-WA0040.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251106-WA0029.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251205-WA0038.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251106-WA0024.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251209-WA0028.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251210-WA0016.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251224-WA0005.jpg?raw=true',
+  'https://github.com/Cico808/foto/blob/main/IMG-20251212-WA0002.jpg?raw=true',
+];
+
+// ============================================================
+// FULL LETTER TEXT — satu teks panjang, akan dibagi otomatis
+// ============================================================
+const LETTER_FULL_TEXT =
+  `selamat ulang tahun sayangggkuuuu cintaakuuuu cantikkuuuu princesskuuuu duniaakuuuu semuaanyaaa, wihhh udahhh 18 tahun nihh, udahh dewasaa, semoga di umur kamuu yang bertambah dewasa inii semoga selalu di beri kesehatan, kelancaran, kemudahan, kesabaran semuaanyaaa lahhh, dann semogaa yang kamu semogakan cepat terkabulkannn aminnn. sayanggg di umur 18 inii kamuu udahh dewasaa kamu haruss bisaa menjadi pribadi yang lebih baik lagi dari yang kemarin yaaa, kamu ituu kuattt kamuu pastii bisaa melawatii rintangan yang kamuu hadapi, yaaa intinyaa tetapp semangattt yaaa dan kalau capee ceritaa yaaa jangan di pendam nantii sakitt kalo di pendam sendirian, tapii aku percaya kokk kamuu pasti bisaa, kamu tuhh kuatt, kamuu hebat, kamu keren bisa sampaii di titik ini dan seterusnya nantii, jangan menyerahh yaaa ingatt tujuan kamuuu okeyyyy tetapp fokuss dann tetapp semangattt🔥🔥🔥 aku selalu support kamuu🤍 tetapp semangattt yaaaa 💪🔥
+
+-------------------------
+Untuk My luvvluvv    
+        Hai sayangggkuuuuu cintaakuuuu ❤️
+        terimakasihhh sudahhhh hadir dalam hidup akuuu. sayanggg kamuuu tuhh di mata akuuu perfect kamuuu cantikkk, lucuuu, imuuttt, baikkkk, sabarr bangettt, kamuu kuattt, kerennn, banyakkkk lagiii lahh pokoknyaaa makanyaa yaaaaa kamuu jangann dengerinn kata orangg lainnn yangg buat kamuuu merasa ngaa enakkk, kamuuu ituuu kuattt bangettt kamuu kerenn bangettt jadiii jangann menyerahh yaaaa sama tujuan kamuuu walaupunn kamuu capeee kannn adaaa akuuu, ceritaaa kaloo kamuuu capee kan kitaa jugaa pernah ngomong kaloo di antara kitaa ada yangg capee atauu ada masalah haruss ngomongg ngapapaa bangettt kokkk kamuuu ngelepasinnn semuaa kecapeann kamuuu ituu ke akuuu yaaa walapunn akuunyaa ngaabisa ngertiin kamuu maafff bangettt yaaaaa, akuu selaluuu pengenn bangetttt buattt kamuuu terrtawaaa yaaahh tapii akuu muluu yangg bikin kamuu keselll masalahyaa adaaa di akuu muluuu maafff yaaaaa sayangggkuuuu akuuu emangg ngaa pekaaa oranggnyaaa yaaaa walauupunn kayaa gituu akuu sayaanggg bangettt samaa kamuuu akuu bersyukurrr bangett bisaaa ketemuu samaa kamuuu.
+        terimakasih yaaaaa sayangggkuuuu dariii kamuuu akuu belajarr banyakk hall, terimakasihh jugaaa kamuuu udahh merubahh hidup akuuu, Maaff yaaaaa kaloo akuuu buatt kamuuuu keselll muluuuu, buattt kamuu marahh muluuuu, buattt kamuuu bete muluuu, akuu emanggg kuranggg pekaa orangnyaaa, tapiiii akuuu sayangggg bangettt samaa kamuuuu, akuu ngaamauuu kamuuu pergiiii yaaaa sayangggkuuu. akuuu takuttt kamuu kaloo marahh kamuuu ninggalin akuuu, makanyaa akuuu kaloo kamuu marahh gituu akuu milih diemm akuuu takutt salah ngomongg, maaffff yaaaaa sayaggggkuuuu kaloo akuuu bikinnnn kamuuu marahh muluuuu,tapiii akuu sayanggggg bangettt sama kamuuu sayanggggkuuuu 💕
+
+----------------- terimakasih untuk cinta kamu, sayang kamu, kepedulian kamu, sabar kamu ke aku, aku bener bener berterima kasih karena udah bertemu dengan kamu aku bersyukur banget bisa kenal kamu terimakasih yaaa kamu udah ngajarin aku apa arti cinta, kamu udah banyak ngajarin aku dan aku pun belajar banyak dari kamu dan aku berterimakasih ke kamu kamu udah merubah hidup aku menjadi lebih baik makasih yaaa. aku ngapapa kokk dengan keputusan yang kamu ambil, itu juga ada bener nya, jadi kamu jangan mikirin aku yaa aku udah ngapapa jadii kamu pikirin diri kamu sendiri aja ngapapa aku mah bisa sendiri dan aku juga harus belajar menerima, belajar ngertiin diri aku juga banyak lagi lah yang aku harus pelajari sama diri aku ini. aku harap setelah ini kamu mendapatkan yang lebih baik yaaa daripada aku, yang bisa ngertiin kamu lebih dari aku, bisa selalu ada untuk kamu, dan paling penting yang seagama yaaa, aku harap kalau kamu sudah ada atau dekat seseorang kasihh tauu yaaa kalau bolehh itu juga, kamu sekarang udah jangan mikirin aku lagi aku udah ngapapa kamu fokus diri kamu dulu yaaa katanya kamu mau berubah jadii jangan terlalu mikirin orang lain okeyy aku udah ngapapa yaa, sekarang kamu udah nga usah mikirin yang kemarin kemarin dari ucapan aku atau yang lain lupakan semua nya karena kamu sekarang udah bebas udah nga ada lagi larangan untuk kamu, dan kamu harus bisa membedakan yang mana yang baik dan mana yang buruk okeyy pasti kamu bisa kann, memulai hidup kamu yang baru yaaa tetap semangat dan pantang menyerah yaaa.
+
+--------maaffin aku yaaa, maaffin aku dari semua kesalahan aku yang pernah aku perbuat ke kamu, emang aku sadar aku berlebihan, maaffin aku merasa bersalah banget nga bisa ngertiin kamu, aku minta maaf nga bisa selalu ada buat kamu, aku minta maaff dengan sifat aku yang bikin bingung kamu aku minta maaff bangett udah bikin kamu cape dengan sifat aku sikap aku, aku emang terlalu egois aku minta maaff, aku minta maaf kalo aku udah jahat sama kamu, aku udah emosi ke kamu udah marah ke kamu aku minta maaf bangett, dan aku minta maaff sebesar besarnya dari lubuk hati aku yang dalam aku minta maafff ke kamu  dari semuanya yang telah aku jarin ke kamu dan permintaan egois aku aku minta maaff bangett, aku minta maaf kalau sama aku kamu banyak sedih nya, banyak nangis nya, banyak kecawanya aku minta maaf banget belum bisa jadi yang terbaik untuk kamu tetapi aku selalu berusaha untuk bisa menjadi yang terbaik untuk kamu, maafin aku yaaa. tetapi kalau kamu nga maaffin ngapapa kokk yang penting aku udah menyampaikan permintaan maaff aku dari lubuk hati aku dan kalau kamu maafin aku berterimakasih kek kamu karena udah maaffin segala kesalahan aku terimakasih yaaa, dan aku selalu support kamuu kokk, aku selalu dukung kamu dari semua kegiatan kecil yang kamu lakukan aku selalu dukung kamu. tetap semangat yaaaa💪🔥
+
+----------kalo di liat kebelakang perjalanan kitaa sudah hampir jauhh yaaa dan kitaa sering banget melawati rintangan badai dan seribu kata maaf yang keluar itu memperbaiki semua masalah kita berdua yaaa walaupun pasti akan terulang lagi, yaaa tetapi itu lebih baik dari pada tidak memperbaiki kesalahan.
+ aku yang dulu dengan yang sekarang berubah bamget tau semenjak kenal kamu aku jadi sedikit lebih berani gitu pokoknya aku berubah lah intinya gitu dan dulu tuh aku keliatan nya kaya bodoh banget yaa nga pekaan tapi sampai sekarang juga sihh hehehe. 
+terimakasih yaa udah nemenin aku udah mau ngajarin aku selama kita berhubungan eh nga yaa nga ada status kan aku nga nembak kamu yaa kan terus apa dong yang kemarin, emm nga tau dehh yang penting terimakasih yaaa, sekarang kamu bebas yaaa larangan atau perjanjian yang kita perbuatan waktu itu udah nga berguna lagi tetapi kamu harus bisa yaa membedakan yang baik dan yang buruk okeyy kamu udah dewasa lohh jangan aneh aneh aku ngasih tau aja yaaa bukan ngelarang tetapi kalau kamu masih dengerin itu semua ngapapa kokk aku bersyukur banget aku seneng banget karena itu kamu bisa jadi lebih baik lagi kann. 
+kamu keren sih, kamu kuat, kamu berani ngambil keputusan ini demi masa depan, aku senang lohh pikiran kamu dewasa yaa tetapi aku juga sedih banget tapi ngapapa kokk ini juga ada benernya aku bisa nerima ini aku harus belajar lebih dewasa lagi. 
+emm apa lagi yaaa yaudah lahh intinya jaga kesehatan yaaa dan tetap semangat yaaa, ingat aku selalu dukung kamu okeyy 
+terimakasih yaaa sayang, aku masih sayang bangett sama kamu masih cinta sama kamu ngapapa kann hehehe 
+semoga kamu suka yaa dengan hadiah yang aku kasih ini yaa `;
+
+// ============================================================
+// TEXT FLOW ENGINE
+// Mengukur berapa banyak teks yang muat di satu halaman
+// menggunakan hidden measurer div, lalu membagi otomatis.
+// ============================================================
+
+let letterPages = [];  // [{left, right, isLast}, ...]
+let currentPage = 0;
+let bookOpened  = false;
+
+/**
+ * Mengukur berapa banyak kata yang muat dalam area dengan
+ * lebar `width` dan tinggi `maxHeight` menggunakan font/size
+ * yang sama dengan .letter-text.
+ * Mulai dari `startIndex` dalam array `words`.
+ * Mengembalikan jumlah kata yang muat.
+ */
+function measureFit(words, startIndex, width, maxHeight) {
+  const measurer = document.createElement('div');
+  measurer.style.cssText = [
+    'position:absolute',
+    'visibility:hidden',
+    'pointer-events:none',
+    'top:-9999px',
+    'left:-9999px',
+    `width:${width}px`,
+    'font-size:0.95rem',
+    'line-height:1.8',
+    'font-family:Times New Roman,Times,serif',
+    'text-align:justify',
+    'white-space:pre-wrap',
+    'word-break:break-word',
+  ].join(';');
+  document.body.appendChild(measurer);
+
+  let lo = 0, hi = words.length - startIndex;
+  let last = 0;
+
+  // Binary search: find maximum words that fit
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    measurer.textContent = words.slice(startIndex, startIndex + mid).join(' ');
+    if (measurer.scrollHeight <= maxHeight) {
+      last = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+
+  document.body.removeChild(measurer);
+  return last;
+}
+
+/**
+ * Menghitung semua halaman buku secara otomatis berdasarkan
+ * ukuran aktual elemen di DOM.
+ */
+function computeLetterPages() {
+  const leftEl  = document.getElementById('staticLeft');
+  const rightEl = document.getElementById('staticRight');
+
+  // Padding kiri-kanan masing-masing 25px, jadi lebar teks = lebar elemen - 50
+  const leftW  = leftEl.clientWidth  - 50;
+  const rightW = rightEl.clientWidth - 50;
+  const totalH = leftEl.clientHeight;
+
+  // Tinggi elemen-elemen tetap di halaman kiri pertama
+  const headingEl = document.getElementById('letterHeading');
+  const lineEl    = document.getElementById('letterLine');
+  const decoEl    = document.getElementById('leftDeco');
+
+  // Ukur tinggi elemen fixed (deco atas + heading + line + deco bawah + page num)
+  // Perkiraan: 30 (padding atas) + decoH + headingH + lineH + 26 (deco bawah) + 24 (page num) + 30 (padding bawah)
+  const decoH    = decoEl    ? decoEl.offsetHeight    + 8  : 36;
+  const headingH = headingEl ? headingEl.offsetHeight + 12 : 44;
+  const lineH    = lineEl    ? lineEl.offsetHeight    + 14 : 15;
+  const pageNumH = 24 + 6;  // letter-page-num + margin-top
+  const paddingV = 60;      // top + bottom padding of container
+
+  // Halaman kiri pertama: lebih sempit karena ada heading & line
+  const leftH_first = totalH - paddingV - decoH - headingH - lineH - 26 - pageNumH;
+  // Halaman kiri selanjutnya: lebih luas (tidak ada heading)
+  const leftH_rest  = totalH - paddingV - decoH - 26 - pageNumH;
+  // Halaman kanan: deco + text + optional signature + page num
+  const rightH_base = totalH - paddingV - 36 - 26 - pageNumH; // deco(36) + deco bawah(26)
+
+  const words = LETTER_FULL_TEXT.trim().split(/\s+/);
+  let pos = 0;
+  letterPages = [];
+
+  while (pos < words.length) {
+    const isFirstSpread = letterPages.length === 0;
+
+    // ---- Kiri ----
+    const leftMaxH = isFirstSpread ? leftH_first : leftH_rest;
+    const leftCount = measureFit(words, pos, leftW, Math.max(leftMaxH, 60));
+    const leftText  = words.slice(pos, pos + leftCount).join(' ');
+    pos += leftCount;
+
+    // ---- Kanan ----
+    // Apakah ini halaman terakhir?
+    const isLast_check = pos >= words.length;
+    const rightMaxH = isLast_check
+      ? rightH_base - 60  // kurangi untuk signature
+      : rightH_base;
+    const rightCount = measureFit(words, pos, rightW, Math.max(rightMaxH, 60));
+    const rightText  = words.slice(pos, pos + rightCount).join(' ');
+    pos += rightCount;
+
+    letterPages.push({
+      left: leftText,
+      right: rightText,
+      isFirst: isFirstSpread,
+      isLast: pos >= words.length,
+    });
+  }
+
+  // Pastikan minimal ada satu halaman
+  if (letterPages.length === 0) {
+    letterPages.push({ left: LETTER_FULL_TEXT, right: '', isFirst: true, isLast: true });
+  }
+}
+
+function openBook() {
+  document.getElementById('bookCover').classList.add('open');
+  bookOpened = true;
+
+  // Hitung halaman setelah buku terbuka (elemen sudah punya ukuran)
+  setTimeout(() => {
+    computeLetterPages();
+    currentPage = 0;
+    loadPage(0);
+    setupHangingPhotos();
+  }, 100);
+}
+
+function loadPage(idx) {
+  if (letterPages.length === 0) return;
+  const pg = letterPages[idx];
+
+  // ---- Kiri ----
+  const headingEl = document.getElementById('letterHeading');
+  const lineEl    = document.getElementById('letterLine');
+
+  if (pg.isFirst) {
+    // Halaman pertama: tampilkan judul
+    headingEl.style.display = '';
+    lineEl.style.display    = '';
+  } else {
+    // Halaman selanjutnya: sembunyikan judul
+    headingEl.style.display = 'none';
+    lineEl.style.display    = 'none';
+  }
+
+  document.getElementById('leftText').textContent  = pg.left;
+  document.getElementById('rightText').textContent = pg.right;
+  document.getElementById('leftPageNum').textContent  = idx * 2 + 1;
+  document.getElementById('rightPageNum').textContent = idx * 2 + 2;
+
+  // ---- Kanan: tanda tangan di halaman terakhir ----
+  const sigEl = document.getElementById('rightSignature');
+  if (pg.isLast) {
+    sigEl.innerHTML = `<div class="letter-deco">~ ❦ ~</div><div class="letter-signature">Dengan Cinta ❤️</div>`;
+  } else {
+    sigEl.innerHTML = '';
+  }
+
+  // ---- Tombol navigasi ----
+  document.getElementById('prevPageBtn').disabled = idx === 0;
+  document.getElementById('nextPageBtn').disabled = idx === letterPages.length - 1;
+}
+
+function changePage(dir) {
+  if (!bookOpened) { openBook(); return; }
+  const newPage = currentPage + dir;
+  if (newPage < 0 || newPage >= letterPages.length) return;
+  currentPage = newPage;
+
+  const left  = document.getElementById('staticLeft');
+  const right = document.getElementById('staticRight');
+  [left, right].forEach(el => {
+    el.style.transition = 'opacity 0.3s';
+    el.style.opacity    = '0';
+  });
+  setTimeout(() => {
+    loadPage(currentPage);
+    [left, right].forEach(el => el.style.opacity = '1');
+  }, 300);
+}
+
+function setupHangingPhotos() {
+  const container = document.getElementById('hangingPhotos');
+  container.innerHTML = '';
+  const stringHeights = [38, 55, 32, 62, 42, 52, 36, 58];
+  const swingAnims    = ['hangSwing','hangSwingAlt','hangSwing','hangSwingAlt','hangSwing','hangSwingAlt','hangSwing','hangSwingAlt'];
+  const swingDurs     = [2.2, 2.6, 1.9, 2.8, 2.3, 2.0, 2.7, 2.4];
+
+  for (let i = 0; i < 8; i++) {
+    const wrap     = document.createElement('div');
+    wrap.className = 'hang-string-wrap';
+    const strH     = stringHeights[i];
+    const photoUrl = HANGING_PHOTOS[i] || '';
+    const anim     = swingAnims[i];
+    const dur      = swingDurs[i];
+    const delay    = i * 0.28;
+
+    let frameContent;
+    if (photoUrl) {
+      frameContent = `<img src="${photoUrl}" alt="foto ${i+1}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'hang-photo-placeholder\\'>Foto ${i+1}</div>'">`;
+    } else {
+      frameContent = `<div class="hang-photo-placeholder">Foto<br>${i+1}</div>`;
+    }
+
+    wrap.innerHTML = `
+      <div class="hang-string-line" style="height:${strH}px"></div>
+      <div class="hang-photo-frame" style="animation:${anim} ${dur}s ease-in-out ${delay}s infinite">
+        ${frameContent}
+      </div>`;
+    container.appendChild(wrap);
+  }
+}
+
+// ============ SCREEN 1: LOGIN ============
+function generateStars() {
+  const field = document.getElementById('starField');
+  for (let i = 0; i < 150; i++) {
+    const s    = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s;`;
+    field.appendChild(s);
+  }
+}
+generateStars();
+
+function generateParticles(containerId, colors) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  for (let i = 0; i < 20; i++) {
+    const p     = document.createElement('div');
+    p.className = 'particle';
+    const size  = Math.random() * 6 + 2;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*8+8}s;animation-delay:${Math.random()*8}s;`;
+    container.appendChild(p);
+  }
+}
+generateParticles('loginParticles', ['rgba(232,84,122,0.4)','rgba(212,168,83,0.4)','rgba(247,168,192,0.4)']);
+
+function doLogin() {
+  const u   = document.getElementById('loginUsername').value;
+  const p   = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  if (u === CORRECT_USER && p === CORRECT_PASS) {
+    err.textContent = '';
+    userName = u; userPass = p;
+    document.getElementById('loginBtn').textContent = 'Loading...';
+    setTimeout(() => { goToScreen('screen-birthday','screen-login'); setupBirthday(); }, 600);
+  } else {
+    err.textContent = 'Invalid username or password. Please try again.';
+    const card = document.querySelector('.login-card');
+    card.style.animation = 'shake 0.5s ease';
+    setTimeout(() => card.style.animation = '', 500);
+  }
+}
+
+const styleShake = document.createElement('style');
+styleShake.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}`;
+document.head.appendChild(styleShake);
+
+// ============ SCREEN 2: BIRTHDAY ============
+function setupBirthday() {
+  document.getElementById('bdayName').textContent = userName;
+  const day = userPass.substring(0,2), month = userPass.substring(2,4), year = userPass.substring(4,8);
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('bdayDate').textContent = `${parseInt(day)} ${months[parseInt(month)-1]} ${year}`;
+  generateBalloons();
+  generateParticles('birthdayParticles',['rgba(232,84,122,0.5)','rgba(212,168,83,0.5)','rgba(247,168,192,0.5)','rgba(255,255,255,0.3)']);
+  setTimeout(()=>launchConfetti(),500);
+  setTimeout(()=>launchConfetti(),1200);
+  setTimeout(()=>launchConfetti(),2000);
+  setTimeout(()=>launchFirework(),800);
+  setTimeout(()=>launchFirework(),1500);
+  setTimeout(()=>launchFirework(),2500);
+}
+
+function generateBalloons() {
+  const container = document.getElementById('balloonsContainer');
+  const cols = [['#ff6b8a','#ff4466'],['#f0d080','#d4a853'],['#a8d8f8','#5ab4e0'],['#c8f0a8','#72c842'],['#f0a8e0','#c842a8'],['#ffd700','#ff8c00'],['#ff9ff3','#cc44cc'],['#a8f0e0','#42c8a8']];
+  for (let i = 0; i < 14; i++) {
+    const c  = cols[i % cols.length];
+    const el = document.createElement('div');
+    el.className = 'balloon';
+    el.style.cssText = `left:${Math.random()*95}%;animation-duration:${Math.random()*8+10}s;animation-delay:${Math.random()*6}s;`;
+    el.innerHTML = `<div class="balloon-body" style="background:linear-gradient(135deg,${c[0]},${c[1]})"></div><div class="balloon-string"></div>`;
+    container.appendChild(el);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#e8547a','#d4a853','#f7a8c0','#fff','#c23560','#f0d080'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    const size   = Math.random()*8+4;
+    const shapes = ['50%','0%','0%/100%'];
+    el.style.cssText = `left:${Math.random()*100}vw;width:${size}px;height:${size*(Math.random()+0.5)}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${shapes[Math.floor(Math.random()*shapes.length)]};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*0.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+
+function launchFirework() {
+  const x = Math.random()*window.innerWidth, y = Math.random()*window.innerHeight*0.6;
+  const colors = ['#e8547a','#f7a8c0','#d4a853','#f0d080','#fff','#c23560'];
+  const fw = document.createElement('div');
+  fw.className = 'firework';
+  fw.style.cssText = `left:${x}px;top:${y}px;`;
+  for (let i = 0; i < 16; i++) {
+    const p     = document.createElement('div');
+    p.className = 'firework-particle';
+    const angle = (i/16)*Math.PI*2, dist = Math.random()*60+40;
+    p.style.cssText = `background:${colors[Math.floor(Math.random()*colors.length)]};--tx:translateX(${Math.cos(angle)*dist}px);--ty:translateY(${Math.sin(angle)*dist}px);animation-delay:${Math.random()*0.1}s;`;
+    fw.appendChild(p);
+  }
+  document.body.appendChild(fw);
+  setTimeout(()=>fw.remove(),1500);
+}
+
+// ============ SCREEN TRANSITION ============
+function goToScreen(toId, fromId) {
+  const from = document.getElementById(fromId);
+  const to   = document.getElementById(toId);
+  from.style.opacity    = '0';
+  from.style.transition = 'opacity 0.6s ease';
+  setTimeout(() => {
+    from.classList.remove('active');
+    from.style.opacity = from.style.transition = '';
+    to.classList.add('active');
+    if (toId === 'screen-gift') setupGiftScreen();
+  }, 600);
+}
+
+// ============ SCREEN 4: GIFT BOX ============
+let giftOpened = false;
+
+function setupGiftScreen() {
+  if (document.getElementById('giftParticles').children.length > 0) return;
+  generateParticles('giftParticles',['rgba(212,168,83,0.4)','rgba(232,84,122,0.4)','rgba(255,255,255,0.3)']);
+  generateGiftBalloons();
+  spawnGiftSparkles();
+}
+
+function generateGiftBalloons() {
+  const container = document.getElementById('giftBalloons');
+  if (!container) return;
+  const cols = [['#f0d080','#d4a853'],['#ff6b8a','#e8547a'],['#c8f0a8','#72c842'],['#f0a8e0','#c842a8'],['#a8d8f8','#5ab4e0'],['#ffd700','#ff8c00']];
+  for (let i = 0; i < 10; i++) {
+    const c  = cols[i % cols.length];
+    const el = document.createElement('div');
+    el.className = 'balloon';
+    el.style.cssText = `left:${Math.random()*95}%;animation-duration:${Math.random()*7+9}s;animation-delay:${Math.random()*5}s;`;
+    el.innerHTML = `<div class="balloon-body" style="background:linear-gradient(135deg,${c[0]},${c[1]})"></div><div class="balloon-string"></div>`;
+    container.appendChild(el);
+  }
+}
+
+function spawnGiftSparkles() {
+  const container = document.getElementById('giftSparkles');
+  const sparkles  = ['✨','⭐','💫','🌟','✦','💎','🌸','💕','❤️','🎀'];
+  for (let i = 0; i < 18; i++) {
+    const el     = document.createElement('div');
+    el.className = 'gift-sparkle';
+    el.textContent = sparkles[i % sparkles.length];
+    el.style.cssText = `left:${Math.random()*86+5}%;top:${Math.random()*70+10}%;animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*2}s;font-size:${Math.random()*1+0.8}rem;`;
+    container.appendChild(el);
+  }
+}
+
+function openGiftBox() {
+  if (giftOpened) return;
+  giftOpened = true;
+  const lid       = document.getElementById('giftLid');
+  const body      = document.getElementById('giftBody');
+  const wrap      = document.getElementById('giftBoxWrap');
+  const hint      = document.getElementById('giftHint');
+  const explosion = document.getElementById('giftExplosion');
+  const revealMsg = document.getElementById('giftRevealMsg');
+  wrap.onclick    = null;
+  wrap.style.cursor    = 'default';
+  wrap.style.animation = 'none';
+
+  const shakeStyle = document.createElement('style');
+  shakeStyle.textContent = `@keyframes giftShake{0%,100%{transform:translateX(0) translateY(0)}15%{transform:translateX(-14px) rotate(-4deg)}30%{transform:translateX(14px) rotate(4deg)}45%{transform:translateX(-10px) rotate(-2deg) translateY(-4px)}60%{transform:translateX(10px) rotate(2deg) translateY(-4px)}75%{transform:translateX(-6px)}90%{transform:translateX(6px)}}`;
+  document.head.appendChild(shakeStyle);
+  wrap.style.animation = 'giftShake 0.55s ease';
+
+  setTimeout(() => {
+    wrap.style.animation = 'none';
+    lid.classList.add('opening');
+    launchConfetti(); launchConfetti();
+    setTimeout(() => {
+      body.classList.add('opened');
+      explosion.classList.add('active');
+      explosion.querySelectorAll('.explosion-ring').forEach(r => r.classList.add('exploding'));
+      const starsContainer = document.getElementById('explosionStars');
+      const emojis = ['💫','✨','⭐','🌟','💕','🌸','❤️','💎','🎀','🌈','🎉','🎊'];
+      for (let i = 0; i < 24; i++) {
+        const s     = document.createElement('div');
+        s.className = 'exp-star';
+        const angle = (i/24)*Math.PI*2, dist = 90+Math.random()*130;
+        const tx=`translateX(${Math.cos(angle)*dist}px)`, ty=`translateY(${Math.sin(angle)*dist}px)`, rot=`${Math.random()*720-360}deg`;
+        s.textContent = emojis[i % emojis.length];
+        s.style.cssText = `--tx:${tx};--ty:${ty};--rot:${rot};animation-duration:${0.7+Math.random()*0.6}s;animation-delay:${Math.random()*0.25}s;`;
+        starsContainer.appendChild(s);
+      }
+      launchFirework(); launchFirework(); launchFirework();
+      hint.classList.add('hidden');
+      setTimeout(() => {
+        revealMsg.classList.add('show');
+        launchFirework(); launchFirework();
+        launchConfetti();
+      }, 900);
+    }, 650);
+  }, 550);
+}
+
+function goToGalaxy() {
+  const from = document.getElementById('screen-gift');
+  from.style.opacity    = '0';
+  from.style.transition = 'opacity 0.8s ease';
+  setTimeout(() => { window.location.href = 'main.html'; }, 800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gea Priskila</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+    #container { width: 100%; height: 100vh; position: relative; }
+    #container canvas { display: block; }
+
+    #name-tag {
+      position: fixed; bottom: 18px; right: 20px;
+      color: #ffffff; font-family: 'Times New Roman', Times, serif;
+      font-size: 13px; font-weight: bold;
+      text-shadow: 0 0 8px #f0a0ff, 0 0 20px #a040ff;
+      pointer-events: none; letter-spacing: 1px;
+    }
+
+    /* ===== TOMBOL MUSIK ===== */
+    #music-btn {
+      position: fixed; top: 18px; right: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      color: #fff;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 14px; font-weight: bold;
+      padding: 10px 20px; border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.3s, opacity 0.6s, transform 0.6s;
+      z-index: 1000;
+    }
+    #music-btn:hover { background: rgba(255,255,255,0.18); }
+
+    /* State: hiding — fade out + scale down */
+    #music-btn.hiding {
+      opacity: 0;
+      transform: scale(0.7);
+      pointer-events: none;
+    }
+    /* State: gone — completely removed from layout */
+    #music-btn.gone {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+  <div id="name-tag">Gea Priskila Lay Doma</div>
+  <button id="music-btn">🎵 Putar Musik</button>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.js",
+      "three/examples/jsm/controls/OrbitControls.js": "https://cdn.jsdelivr.net/npm/three@0.176.0/examples/jsm/controls/OrbitControls.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+// ============================================================
+// CARA MENGGANTI FOTO
+// Ganti URL di kedua array di bawah ini.
+// Format link GitHub yang BENAR:
+// https://raw.githubusercontent.com/USERNAME/REPO/BRANCH/nama-file.jpg
+//
+// galaxyHeartImages → 10 foto yang jadi pola galaxy
+// orbitPhotoImages  → foto yang berputar mengorbit (110 foto)
+// ============================================================
+const galaxyHeartImages = [
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20260409-WA0014.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20260411-WA0011.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251210-WA0021.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251207-WA0156.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251224-WA0005.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20260409-WA0014.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20260420-WA0011.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251210-WA0016.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251209-WA0028.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251205-WA0038.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251212-WA0002.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251106-WA0029.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20260420-WA0034.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_173830.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_173857.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_173939.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174015.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174049.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174113.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174141.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174201.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174250.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174358.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174434.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174516.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174536.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG_20260510_174558.jpg',
+  'https://raw.githubusercontent.com/Cico808/foto/main/IMG-20251106-WA0024.jpg'
+];
+const orbitPhotoImages = [...galaxyHeartImages];
+
+// ============================================================
+// Konstanta
+// ============================================================
+const ORBIT_COUNT   = 110;
+const ORBIT_MIN_R   = 140;
+const ORBIT_MAX_R   = 480;
+const FLY_DURATION  = 2.8;
+
+// ===== UKURAN FOTO ORBIT — naikkan nilai ini untuk foto lebih besar =====
+const ORBIT_PHOTO_SIZE_MIN = 12;   // was 5.5  — ukuran minimum foto orbit
+const ORBIT_PHOTO_SIZE_MAX = 20;   // was 12   — ukuran maksimum foto orbit
+
+// ============================================================
+// Setup Three.js
+// ============================================================
+const scene    = new THREE.Scene();
+scene.fog      = new THREE.FogExp2(0x000000, 0.0015);
+
+const camera   = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100000);
+camera.position.set(0, 20, 30);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById('container').appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping   = true;
+controls.autoRotate      = true;
+controls.autoRotateSpeed = 0.5;
+controls.enabled         = false;
+controls.enablePan       = false;
+controls.minDistance     = 15;
+controls.maxDistance     = 300;
+controls.zoomSpeed       = 0.3;
+controls.rotateSpeed     = 0.3;
+controls.update();
+
+let introStarted = false;
+let fadeOpacity  = 0.1;
+let fadeIn       = false;
+let flyInStarted = false;
+let flyInTime    = 0;
+
+// ============================================================
+// MUSIK — tombol hilang setelah musik diputar
+// ============================================================
+let audioElement  = null;
+let isPlayingMusic = false;
+
+function initAudio() {
+  if (audioElement) return;
+  audioElement = new Audio();
+  audioElement.crossOrigin = 'anonymous';
+  // Ganti URL di bawah ini dengan link lagu yang kamu inginkan
+  audioElement.src = 'https://raw.githubusercontent.com/Cico808/foto/main/original sound - twiligxt__musicaldown.com_1778419484.mp3';
+  audioElement.loop   = true;
+  audioElement.volume = 0.5;
+}
+
+const musicBtn = document.getElementById('music-btn');
+
+musicBtn.addEventListener('click', () => {
+  initAudio();
+
+  if (!isPlayingMusic) {
+    // Coba putar
+    audioElement.play()
+      .then(() => {
+        isPlayingMusic = true;
+        // Sembunyikan tombol dengan animasi fade+scale
+        musicBtn.classList.add('hiding');
+        setTimeout(() => musicBtn.classList.add('gone'), 650);
+      })
+      .catch(err => {
+        console.warn('Audio play blocked:', err);
+        musicBtn.textContent = '❌ Musik Error';
+      });
+  }
+  // Jika sudah playing (seharusnya tidak terjadi karena tombol sudah hilang),
+  // tetap sembunyikan tombol
+  else {
+    musicBtn.classList.add('hiding');
+    setTimeout(() => musicBtn.classList.add('gone'), 650);
+  }
+});
+
+// ============================================================
+// Helper: sprite glow radial
+// ============================================================
+function makeGlowSprite(color, size=128, opacity=0.55) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+  return new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c),
+    transparent: true, opacity,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+}
+
+// ============================================================
+// Nebula & central glow
+// ============================================================
+const centralGlow = makeGlowSprite('rgba(255,255,255,0.8)', 156, 0.25);
+centralGlow.scale.set(8, 8, 1);
+scene.add(centralGlow);
+
+for (let i = 0; i < 15; i++) {
+  const neb = makeGlowSprite(`hsla(${Math.random()*360},80%,50%,0.6)`, 256);
+  neb.scale.set(100, 100, 1);
+  neb.position.set((Math.random()-.5)*175, (Math.random()-.5)*175, (Math.random()-.5)*175);
+  scene.add(neb);
+}
+
+// ============================================================
+// Partikel galaxy (shader)
+// ============================================================
+const GAL = { count:100000, arms:6, radius:100, spin:0.5, randomness:0.2, pow:20 };
+
+(function buildGalaxy() {
+  const pos = new Float32Array(GAL.count*3);
+  const col = new Float32Array(GAL.count*3);
+  let n = 0;
+  for (let i = 0; i < GAL.count; i++) {
+    const r = Math.pow(Math.random(), GAL.pow)*GAL.radius;
+    if (r < 30 && Math.random() < 0.8) continue;
+    const a  = (i%GAL.arms)/GAL.arms*Math.PI*2 + r*GAL.spin;
+    const rx = (Math.random()-.5)*GAL.randomness*r;
+    const ry = (Math.random()-.5)*GAL.randomness*r*1.2;
+    const rz = (Math.random()-.5)*GAL.randomness*r;
+    const k  = n*3;
+    pos[k]   = Math.cos(a)*r+rx;
+    pos[k+1] = ry;
+    pos[k+2] = Math.sin(a)*r+rz;
+    const mc = new THREE.Color(0xff66ff); mc.lerp(new THREE.Color(0x66ffff), r/GAL.radius);
+    mc.multiplyScalar(0.7+0.3*Math.random());
+    col[k]=mc.r; col[k+1]=mc.g; col[k+2]=mc.b;
+    n++;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0,n*3), 3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(col.slice(0,n*3), 3));
+  window._galaxyMat = new THREE.ShaderMaterial({
+    uniforms: { uSize:{value:50*renderer.getPixelRatio()}, uTime:{value:0} },
+    vertexShader:`
+      uniform float uSize,uTime; varying vec3 vColor;
+      void main(){vColor=color;vec4 vp=viewMatrix*modelMatrix*vec4(position,1.0);gl_Position=projectionMatrix*vp;gl_PointSize=uSize/-vp.z;}`,
+    fragmentShader:`
+      varying vec3 vColor;
+      void main(){if(length(gl_PointCoord-vec2(0.5))>0.5)discard;gl_FragColor=vec4(vColor,1.0);}`,
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, vertexColors:true,
+  });
+  scene.add(new THREE.Points(geo, window._galaxyMat));
+})();
+
+// ============================================================
+// Foto-group galaxy (10 foto jadi titik-titik)
+// ============================================================
+function makeRoundedPhotoTex(img, size) {
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  const ctx=c.getContext('2d');
+  const ar=img.width/img.height;
+  let dw,dh,ox,oy;
+  if(ar>1){dw=size;dh=size/ar;ox=0;oy=(size-dh)/2;}
+  else{dh=size;dw=size*ar;ox=(size-dw)/2;oy=0;}
+  const cr=size*0.1;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ox+cr,oy); ctx.lineTo(ox+dw-cr,oy);
+  ctx.arcTo(ox+dw,oy,ox+dw,oy+cr,cr); ctx.lineTo(ox+dw,oy+dh-cr);
+  ctx.arcTo(ox+dw,oy+dh,ox+dw-cr,oy+dh,cr); ctx.lineTo(ox+cr,oy+dh);
+  ctx.arcTo(ox,oy+dh,ox,oy+dh-cr,cr); ctx.lineTo(ox,oy+cr);
+  ctx.arcTo(ox,oy,ox+cr,oy,cr); ctx.closePath(); ctx.clip();
+  ctx.drawImage(img,ox,oy,dw,dh); ctx.restore();
+  return new THREE.CanvasTexture(c);
+}
+
+(function buildPhotoGroups() {
+  const imgs=galaxyHeartImages.slice(0,60);
+  const n=imgs.length, maxD=50000, minD=2000, maxN=14;
+  const t=(n-1)/(maxN-1);
+  let ppg=n<=1?maxD:n>=maxN?minD:Math.floor(maxD*(1-t)+minD*t);
+  if(ppg*n>GAL.count) ppg=Math.floor(GAL.count/n);
+
+  for(let g=0;g<n;g++){
+    const posArr=new Float32Array(ppg*3),colN=new Float32Array(ppg*3),colF=new Float32Array(ppg*3);
+    let vp=0;
+    for(let i=0;i<ppg;i++){
+      const r=Math.pow(Math.random(),GAL.pow)*GAL.radius;
+      if(r<30) continue;
+      const a=(g*ppg+i)%GAL.arms/GAL.arms*Math.PI*2+r*GAL.spin;
+      const k=vp*3;
+      posArr[k]=Math.cos(a)*r+(Math.random()-.5)*GAL.randomness*r;
+      posArr[k+1]=(Math.random()-.5)*GAL.randomness*r*0.5;
+      posArr[k+2]=Math.sin(a)*r+(Math.random()-.5)*GAL.randomness*r;
+      colN[k]=colN[k+1]=colN[k+2]=1;
+      const cf=new THREE.Color(0xd63ed6); cf.lerp(new THREE.Color(0x48b8b8),r/GAL.radius);
+      cf.multiplyScalar(0.7+0.3*Math.random());
+      colF[k]=cf.r;colF[k+1]=cf.g;colF[k+2]=cf.b;
+      vp++;
+    }
+    if(!vp) continue;
+    const s=posArr.slice(0,vp*3);
+    const geoN=new THREE.BufferGeometry(),geoF=new THREE.BufferGeometry();
+    geoN.setAttribute('position',new THREE.BufferAttribute(s.slice(),3));
+    geoN.setAttribute('color',new THREE.BufferAttribute(colN.slice(0,vp*3),3));
+    geoF.setAttribute('position',new THREE.BufferAttribute(s.slice(),3));
+    geoF.setAttribute('color',new THREE.BufferAttribute(colF.slice(0,vp*3),3));
+    const pa=geoF.getAttribute('position');
+    let cx=0,cy=0,cz=0;
+    for(let i=0;i<pa.count;i++){cx+=pa.getX(i);cy+=pa.getY(i);cz+=pa.getZ(i);}
+    cx/=pa.count;cy/=pa.count;cz/=pa.count;
+    geoN.translate(-cx,-cy,-cz); geoF.translate(-cx,-cy,-cz);
+    const el=new Image(); el.crossOrigin='Anonymous'; el.src=imgs[g];
+    el.onload=()=>{
+      const tex=makeRoundedPhotoTex(el,256);
+      const matN=new THREE.PointsMaterial({size:1.8,map:tex,transparent:false,alphaTest:0.2,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true});
+      const matF=new THREE.PointsMaterial({size:1.8,map:tex,transparent:true,alphaTest:0.2,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true});
+      const pts=new THREE.Points(geoF,matF);
+      pts.position.set(cx,cy,cz);
+      pts.userData={materialNear:matN,geometryNear:geoN,materialFar:matF,geometryFar:geoF};
+      scene.add(pts);
+    };
+  }
+})();
+
+scene.add(new THREE.AmbientLight(0xffffff,0.2));
+
+// ============================================================
+// Bintang putih statis
+// ============================================================
+const STAR_COUNT=17000;
+const starGeo=new THREE.BufferGeometry();
+const starPos=new Float32Array(STAR_COUNT*3);
+for(let i=0;i<STAR_COUNT;i++){
+  starPos[i*3]=(Math.random()-.5)*900;
+  starPos[i*3+1]=(Math.random()-.5)*900;
+  starPos[i*3+2]=(Math.random()-.5)*900;
+}
+starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+const starField=new THREE.Points(starGeo,
+  new THREE.PointsMaterial({color:0xffffff,size:0.7,transparent:true,opacity:0.7,depthWrite:false})
+);
+starField.name='starfield'; starField.renderOrder=999;
+starField.geometry.setDrawRange(0,Math.floor(STAR_COUNT*0.1));
+scene.add(starField);
+
+// ============================================================
+// Foto-foto yang mengorbit — UKURAN DIPERBESAR
+// ============================================================
+const orbitingStars=[];
+
+function makeCirclePhotoTex(url){
+  return new Promise(resolve=>{
+    const img=new Image(); img.crossOrigin='Anonymous';
+    img.onload=()=>{
+      // Canvas lebih besar untuk resolusi lebih tajam
+      const c=document.createElement('canvas'); c.width=c.height=256;
+      const ctx=c.getContext('2d');
+
+      // Glow background lebih terang
+      const grd=ctx.createRadialGradient(128,128,90,128,128,128);
+      grd.addColorStop(0,'rgba(255,200,255,0.85)'); grd.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=grd; ctx.fillRect(0,0,256,256);
+
+      // Lingkaran foto lebih besar
+      ctx.save(); ctx.beginPath(); ctx.arc(128,128,112,0,Math.PI*2); ctx.clip();
+      const ar=img.width/img.height;
+      let dw,dh,ox,oy;
+      if(ar>1){dw=224;dh=224/ar;ox=128-dw/2;oy=128-dh/2;}
+      else{dh=224;dw=224*ar;ox=128-dw/2;oy=128-dh/2;}
+      ctx.drawImage(img,ox,oy,dw,dh); ctx.restore();
+
+      // Border lebih tebal & bercahaya
+      ctx.strokeStyle='rgba(255,180,255,1)'; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.arc(128,128,111,0,Math.PI*2); ctx.stroke();
+
+      // Cincin cahaya luar
+      ctx.strokeStyle='rgba(255,150,255,0.4)'; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.arc(128,128,118,0,Math.PI*2); ctx.stroke();
+
+      resolve(new THREE.CanvasTexture(c));
+    };
+    img.onerror=()=>resolve(null); img.src=url;
+  });
+}
+
+async function buildOrbitStars(){
+  for(let i=0;i<ORBIT_COUNT;i++){
+    const tex=await makeCirclePhotoTex(orbitPhotoImages[i%orbitPhotoImages.length]);
+    if(!tex) continue;
+    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:tex, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending,
+    }));
+
+    // ===== UKURAN FOTO ORBIT DIPERBESAR =====
+    const sz = ORBIT_PHOTO_SIZE_MIN + Math.random() * (ORBIT_PHOTO_SIZE_MAX - ORBIT_PHOTO_SIZE_MIN);
+    sprite.scale.set(sz, sz, 1);
+
+    const orbitRadius=ORBIT_MIN_R+Math.random()*(ORBIT_MAX_R-ORBIT_MIN_R);
+    const inclination=(Math.random()-.5)*Math.PI;
+    const tiltZ=(Math.random()-.5)*Math.PI*0.7;
+    const initAngle=Math.random()*Math.PI*2;
+    const baseSpeed=0.00012+Math.random()*0.00022;
+    const orbitSpeed=baseSpeed/Math.sqrt(orbitRadius/ORBIT_MIN_R)*(Math.random()<.5?1:-1);
+    const flyDir=new THREE.Vector3((Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2).normalize();
+    sprite.position.copy(flyDir.clone().multiplyScalar(600+Math.random()*400));
+    sprite.userData={
+      orbitRadius, inclination, tiltZ,
+      angle:initAngle, orbitSpeed,
+      twinklePhase:Math.random()*Math.PI*2,
+      flyDir, flyStartDist:600+Math.random()*400,
+      flyDelay:Math.random()*1.2,
+      flyDone:false,
+    };
+    scene.add(sprite); orbitingStars.push(sprite);
+  }
+}
+buildOrbitStars();
+
+function calcOrbitPos(d){
+  const cosA=Math.cos(d.angle),sinA=Math.sin(d.angle);
+  const cosI=Math.cos(d.inclination),sinI=Math.sin(d.inclination);
+  const cosZ=Math.cos(d.tiltZ),sinZ=Math.sin(d.tiltZ);
+  const x=d.orbitRadius*cosA, y=d.orbitRadius*sinA*sinI, z=d.orbitRadius*sinA*cosI;
+  return new THREE.Vector3(x*cosZ-y*sinZ, x*sinZ+y*cosZ, z);
+}
+
+// ============================================================
+// Planet
+// ============================================================
+function makePlanetTex(size=512){
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(size/2,size/2,size/8,size/2,size/2,size/2);
+  g.addColorStop(0,'#f8bbd0');g.addColorStop(0.12,'#f48fb1');g.addColorStop(0.22,'#f06292');
+  g.addColorStop(0.35,'#ffffff');g.addColorStop(0.5,'#e1aaff');g.addColorStop(0.62,'#a259f7');
+  g.addColorStop(0.75,'#b2ff59');g.addColorStop(1,'#3fd8c7');
+  ctx.fillStyle=g; ctx.fillRect(0,0,size,size);
+  ['#f8bbd0','#f48fb1','#f06292','#ffffff','#e1aaff','#a259f7','#b2ff59'].forEach(col=>{
+    const x=Math.random()*size,y=Math.random()*size,r=30+Math.random()*120;
+    const sg=ctx.createRadialGradient(x,y,0,x,y,r);
+    sg.addColorStop(0,col+'cc'); sg.addColorStop(1,col+'00');
+    ctx.fillStyle=sg; ctx.fillRect(0,0,size,size);
+  });
+  return new THREE.CanvasTexture(c);
+}
+
+const planet=new THREE.Mesh(
+  new THREE.SphereGeometry(10,48,48),
+  new THREE.ShaderMaterial({
+    uniforms:{time:{value:0},baseTex:{value:makePlanetTex()}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`
+      uniform float time;uniform sampler2D baseTex;varying vec2 vUv;
+      void main(){
+        vec2 uv=vUv;float a=length(uv-vec2(0.5))*3.0;float tw=sin(a*3.0+time)*0.1;
+        uv.x+=tw*sin(time*.5);uv.y+=tw*cos(time*.5);
+        vec4 tc=texture2D(baseTex,uv);
+        tc.rgb+=sin(uv.x*10.0+time)*sin(uv.y*10.0+time)*0.1*vec3(0.8,0.4,0.2);
+        gl_FragColor=tc;
+      }`,
+  })
+);
+scene.add(planet);
+
+// ============================================================
+// Cincin teks
+// ============================================================
+const RING_TEXTS=['i love you','Happy Birthday','Gea Priskila Lay Doma','04/mei/2008'];
+const textRings=[];
+(function buildRings(){
+  RING_TEXTS.forEach((text,i)=>{
+    const rr=10*1.1+i*5, seg=text+'   ', fs=130, texH=150;
+    const mc=document.createElement('canvas').getContext('2d');
+    mc.font=`bold ${fs}px 'Times New Roman',Times,serif`;
+    const sw=mc.measureText(seg).width;
+    const circ=2*Math.PI*rr*180, rep=Math.ceil(circ/sw);
+    const full=seg.repeat(rep), tw=sw*rep;
+    const tc=document.createElement('canvas'); tc.width=Math.ceil(tw)||1; tc.height=texH;
+    const ctx=tc.getContext('2d');
+    ctx.font=`bold ${fs}px 'Times New Roman',Times,serif`;
+    ctx.shadowColor='#e0b3ff'; ctx.shadowBlur=18; ctx.lineWidth=7; ctx.strokeStyle='#fff';
+    ctx.strokeText(full,0,texH*0.82);
+    ctx.shadowColor='#ffb3de'; ctx.shadowBlur=24; ctx.fillStyle='#fff'; ctx.fillText(full,0,texH*0.84);
+    const rTex=new THREE.CanvasTexture(tc);
+    rTex.wrapS=THREE.RepeatWrapping; rTex.repeat.x=tw/circ; rTex.needsUpdate=true;
+    const mesh=new THREE.Mesh(
+      new THREE.CylinderGeometry(rr,rr,1,128,1,true),
+      new THREE.MeshBasicMaterial({map:rTex,transparent:true,side:THREE.DoubleSide,alphaTest:0.01,depthWrite:false})
+    );
+    mesh.rotation.y=Math.PI/2;
+    const group=new THREE.Group(); group.add(mesh);
+    group.rotation.x=i/RING_TEXTS.length*Math.PI;
+    group.userData={angleOffset:0,speed:0.00225,isTextRing:true,
+      tiltPhase:Math.PI*2,rollPhase:Math.PI*2,pitchPhase:Math.PI*2};
+    scene.add(group); textRings.push(group);
+  });
+})();
+
+// ============================================================
+// Bintang jatuh
+// ============================================================
+const shootingStars=[];
+function spawnShootingStar(){
+  const N=100;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(2,8,8),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(3,8,8),new THREE.ShaderMaterial({
+    uniforms:{t:{value:0}},
+    vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`varying vec3 vN;uniform float t;void main(){float i=pow(0.7-dot(vN,vec3(0,0,1)),2.0);gl_FragColor=vec4(1,1,1,i*(0.8+sin(t*5.0)*0.2));}`,
+    transparent:true,blending:THREE.AdditiveBlending,side:THREE.BackSide,
+  }));
+  head.add(glow);
+  const s=new THREE.Vector3(-200+Math.random()*100,-100+Math.random()*200,-100+Math.random()*200);
+  const e=new THREE.Vector3(600+Math.random()*200,s.y+(-100+Math.random()*200),s.z+(-100+Math.random()*200));
+  const c1=new THREE.Vector3(s.x+200+Math.random()*100,s.y+(-50+Math.random()*100),s.z+(-50+Math.random()*100));
+  const c2=new THREE.Vector3(e.x-200+Math.random()*100,e.y+(-50+Math.random()*100),e.z+(-50+Math.random()*100));
+  const curve=new THREE.CubicBezierCurve3(s,c1,c2,e);
+  const pts=[]; for(let i=0;i<N;i++) pts.push(curve.getPoint(i/(N-1)));
+  const trail=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0x99eaff,transparent:true,opacity:0.7}));
+  const grp=new THREE.Group(); grp.add(head,trail);
+  grp.userData={curve,pts,N,head,trail,progress:0,speed:0.001+Math.random()*0.001,life:0,maxLife:300};
+  scene.add(grp); shootingStars.push(grp);
+}
+
+// ============================================================
+// Hint icon + label
+// ============================================================
+let hintIcon, hintLabel;
+{
+  hintIcon=new THREE.Group();
+  const sh=new THREE.Shape();
+  const [h,w]=[1.5,0.75];
+  sh.moveTo(0,0);sh.lineTo(-w*.4,-h*.7);sh.lineTo(-w*.25,-h*.7);sh.lineTo(-w*.5,-h);sh.lineTo(w*.5,-h);sh.lineTo(w*.25,-h*.7);sh.lineTo(w*.4,-h*.7);sh.closePath();
+  const cursor=new THREE.Group();
+  cursor.add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide})));
+  cursor.position.y=h/2; cursor.rotation.x=Math.PI/2;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.0,32),
+    new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:0.6}));
+  ring.rotation.x=Math.PI/2;
+  hintIcon.userData.ring=ring; hintIcon.add(cursor,ring);
+  hintIcon.position.set(1.5,1.5,15); hintIcon.scale.set(0.8,0.8,0.8);
+  hintIcon.lookAt(planet.position); hintIcon.userData.origin=hintIcon.position.clone();
+  scene.add(hintIcon);
+  const hc=document.createElement('canvas'); hc.width=hc.height=512;
+  const hx=hc.getContext('2d');
+  hx.font="bold 50px 'Times New Roman',Times,serif"; hx.textAlign='center'; hx.textBaseline='middle';
+  hx.shadowColor='#ffb3de'; hx.shadowBlur=5; hx.lineWidth=2; hx.strokeStyle='rgba(255,200,220,0.8)';
+  hx.strokeText('Happy Birthday myluvluv',256,256);
+  hx.fillStyle='white'; hx.fillText('Happy Birthday myluvluv',256,256);
+  hintLabel=new THREE.Mesh(new THREE.PlaneGeometry(16,8),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),transparent:true,side:THREE.DoubleSide}));
+  hintLabel.position.set(0,15,0); scene.add(hintLabel);
+}
+
+// ============================================================
+// Animasi kamera setelah klik
+// ============================================================
+function startCamAnim(){
+  const sp=camera.position.clone();
+  const steps=[
+    {x:sp.x,y:0,z:sp.z,d:0.2},
+    {x:sp.x,y:0,z:160,d:0.55},
+    {x:-40,y:100,z:100,d:0.4},
+  ];
+  let prog=0; controls.enabled=false;
+  function step(){
+    prog+=0.0025; let cumD=0,np,prev={x:sp.x,y:sp.y,z:sp.z};
+    for(const wp of steps){
+      const from=prev; cumD+=wp.d;
+      if(prog<=cumD){
+        const t=(prog-(cumD-wp.d))/wp.d;
+        const et=wp===steps[steps.length-1]?0.5-0.5*Math.cos(Math.PI*t):t;
+        np={x:from.x+(wp.x-from.x)*et,y:from.y+(wp.y-from.y)*et,z:from.z+(wp.z-from.z)*et};
+        break;
+      }
+      prev=wp;
+    }
+    if(!np){
+      camera.position.set(-40,100,100); camera.lookAt(0,0,0);
+      controls.target.set(0,0,0); controls.update(); controls.enabled=true; return;
+    }
+    camera.position.set(np.x,np.y,np.z); camera.lookAt(0,0,0);
+    requestAnimationFrame(step);
+  }
+  step();
+}
+
+// ============================================================
+// Fly-in
+// ============================================================
+function easeOutCubic(t){ return 1-Math.pow(1-t,3); }
+function triggerFlyIn(now){ flyInStarted=true; flyInTime=now; }
+
+function updateFlyIn(now){
+  const elapsed=now-flyInTime;
+  orbitingStars.forEach(sp=>{
+    const d=sp.userData; if(d.flyDone) return;
+    const t=Math.max(0,(elapsed-d.flyDelay)/FLY_DURATION);
+    if(t<=0) return;
+    const et=easeOutCubic(Math.min(t,1));
+    const target=calcOrbitPos(d);
+    sp.position.lerpVectors(d.flyDir.clone().multiplyScalar(d.flyStartDist),target,et);
+    sp.material.opacity=et*(0.70+0.30*Math.sin(now*1.8+d.twinklePhase));
+    if(t>=1) d.flyDone=true;
+  });
+}
+
+// ============================================================
+// Main loop
+// ============================================================
+function animate(){
+  requestAnimationFrame(animate);
+  const time=performance.now()*0.001;
+  controls.update();
+  planet.material.uniforms.time.value=time*0.5;
+  if(window._galaxyMat) window._galaxyMat.uniforms.uTime.value=time;
+  if(fadeIn&&fadeOpacity<1){fadeOpacity+=0.025;if(fadeOpacity>1)fadeOpacity=1;}
+
+  orbitingStars.forEach(sp=>{
+    const d=sp.userData;
+    if(flyInStarted&&!d.flyDone) return;
+    if(!introStarted){
+      sp.position.copy(calcOrbitPos(d));
+      sp.material.opacity=0.85; return;
+    }
+    d.angle+=d.orbitSpeed;
+    sp.position.copy(calcOrbitPos(d));
+    sp.material.opacity=(0.70+0.30*Math.sin(time*1.8+d.twinklePhase))*Math.min(fadeOpacity,1);
+  });
+  if(flyInStarted) updateFlyIn(time);
+
+  textRings.forEach((rg,i)=>{
+    const ud=rg.userData; ud.angleOffset+=ud.speed;
+    rg.rotation.x=i/RING_TEXTS.length*Math.PI+Math.sin(time*0.1+ud.tiltPhase)*(Math.PI/3);
+    rg.rotation.z=Math.cos(time*0.08+ud.rollPhase)*(Math.PI/6);
+    rg.rotation.y=ud.angleOffset+Math.sin(time*0.12+ud.pitchPhase)*(Math.PI/8);
+    rg.position.y=Math.sin(time*0.07+i)*0.3;
+    const p=(Math.sin(time*1.5+i)+1)/2;
+    if(rg.children[0]?.material) rg.children[0].material.opacity=0.7+p*0.3;
+  });
+
+  if(hintIcon){
+    hintIcon.visible=!introStarted;
+    if(!introStarted){
+      const tap=Math.sin(time*2.5)*1.5;
+      const dir=new THREE.Vector3(); hintIcon.getWorldDirection(dir);
+      hintIcon.position.copy(hintIcon.userData.origin).addScaledVector(dir,-tap);
+      const rng=hintIcon.userData.ring; const rs=1+Math.sin(time*2.5)*0.1;
+      rng.scale.set(rs,rs,1); rng.material.opacity=0.5+Math.sin(time*2.5)*0.2;
+      if(hintLabel){hintLabel.visible=true;hintLabel.material.opacity=0.7+Math.sin(time*3)*0.3;
+        hintLabel.position.y=15+Math.sin(time*2)*0.5;hintLabel.lookAt(camera.position);}
+    } else { if(hintLabel) hintLabel.visible=false; }
+  }
+
+  if(!introStarted){
+    fadeOpacity=0.1;
+    scene.traverse(o=>{
+      if(o.name==='starfield'){if(o.material){o.material.transparent=false;o.material.opacity=1;}return;}
+      if(o.type==='Sprite') return;
+      if(o.userData.isTextRing||o.parent?.userData?.isTextRing)
+        if(o.material?.opacity!==undefined){o.material.transparent=false;o.material.opacity=1;}
+    });
+  } else {
+    scene.traverse(o=>{
+      if(o.type==='Sprite') return;
+      if(o.userData.isTextRing||o.parent?.userData?.isTextRing||o===planet||o===centralGlow||o.type==='Scene')
+        {if(o.material?.opacity!==undefined){o.material.transparent=false;o.material.opacity=1;}}
+      else{if(o.material?.opacity!==undefined){o.material.transparent=true;o.material.opacity=fadeOpacity;}}
+    });
+  }
+
+  for(let i=shootingStars.length-1;i>=0;i--){
+    const ss=shootingStars[i]; ss.userData.life++;
+    let op=1;
+    if(ss.userData.life<30) op=ss.userData.life/30;
+    else if(ss.userData.life>ss.userData.maxLife-30) op=(ss.userData.maxLife-ss.userData.life)/30;
+    ss.userData.progress+=ss.userData.speed;
+    if(ss.userData.progress>1){scene.remove(ss);shootingStars.splice(i,1);continue;}
+    const cp=ss.userData.curve.getPoint(ss.userData.progress);
+    ss.position.copy(cp); ss.userData.head.material.opacity=op;
+    ss.userData.head.children[0].material.uniforms.t.value=time;
+    const tp=ss.userData.pts; tp[0].copy(cp);
+    for(let j=1;j<ss.userData.N;j++) tp[j].copy(ss.userData.curve.getPoint(Math.max(0,ss.userData.progress-j*0.01)));
+    ss.userData.trail.geometry.setFromPoints(tp); ss.userData.trail.material.opacity=op*0.7;
+  }
+  if(shootingStars.length<3&&Math.random()<0.02) spawnShootingStar();
+
+  scene.traverse(o=>{
+    if(o.isPoints&&o.userData.materialNear){
+      const pa=o.geometry.getAttribute('position'); let close=false;
+      for(let i=0;i<pa.count;i++){
+        if(camera.position.distanceTo(new THREE.Vector3(pa.getX(i)+o.position.x,pa.getY(i)+o.position.y,pa.getZ(i)+o.position.z))<10){close=true;break;}
+      }
+      const wm=close?o.userData.materialNear:o.userData.materialFar;
+      const wg=close?o.userData.geometryNear:o.userData.geometryFar;
+      if(o.material!==wm){o.material=wm;o.geometry=wg;}
+    }
+  });
+
+  planet.lookAt(camera.position);
+  if(starField.material){starField.material.opacity=1;starField.material.transparent=false;}
+  renderer.render(scene,camera);
+}
+
+// ============================================================
+// Input: klik planet
+// ============================================================
+const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{
+  if(introStarted) return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  if(raycaster.intersectObject(planet).length>0){
+    document.documentElement.requestFullscreen?.();
+    introStarted=true; fadeIn=true;
+    starField.geometry.setDrawRange(0,STAR_COUNT);
+    startCamAnim();
+    triggerFlyIn(performance.now()*0.001);
+  }
+});
+
+// ============================================================
+// Resize
+// ============================================================
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); controls.update();
+  document.getElementById('container').style.height=innerHeight+'px';
+});
+window.addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),300));
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+dispatchEvent(new Event('resize'));
+
+spawnShootingStar();
+animate();
+  </script>
+</body>
+</html>
